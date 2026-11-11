@@ -34,6 +34,22 @@ excluded from the default build. Build it explicitly:
 cargo build --release -p archivindex-truthsocial-api-cli
 ```
 
+## Exporting archived statuses
+
+Export statuses from a zstd-compressed JSONL snapshot file written by `pack`, `compact`, or
+`enhance`:
+
+```bash
+archivindex-truthsocial-wbm statuses --input snapshots.jsonl.zst > statuses.csv
+```
+
+The CSV has a header with columns `digest,user_id,screen_name,status_id`. Each complete status
+object produces a row, including statuses in arrays and nested quotes, replies, and reblogs.
+The digest identifies the containing snapshot, and the screen name is the author's `username`.
+Repeated occurrences are retained. References containing only an ID do not produce rows.
+Account captures are skipped. Unrecognized response bodies are logged and skipped; malformed
+snapshot envelopes and read errors abort the command and may leave partial output.
+
 ## Development
 
 CI checks the workspace configuration with `cargo archivindex-build check`. Install the checker

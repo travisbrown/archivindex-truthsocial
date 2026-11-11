@@ -20,6 +20,7 @@ use rand::RngExt;
 use serde::Serialize;
 
 mod cdx;
+mod statuses;
 
 /// Base32 SHA-1 digest of an empty response body.
 const EMPTY_BODY_DIGEST: &str = "3I42H3S6NNFQ2MSVX7XZKYAYSCX5QBYJ";
@@ -52,6 +53,11 @@ fn run() -> Result<CommandOutcome, Error> {
 
     let outcome = match opts.command {
         Command::ValidateFiles { path, verify } => validate_statuses(&path, verify)?,
+        Command::Statuses { input } => {
+            statuses::write(&input, std::io::stdout().lock())?;
+
+            CommandOutcome::Success
+        }
         Command::Missing {
             cdx,
             compact,
@@ -721,6 +727,16 @@ struct Opts {
 
 #[derive(Debug, Parser)]
 enum Command {
+    /// Print complete statuses, including nested quotes, replies, and reblogs, as CSV
+    ///
+    /// Columns: `digest`, `user_id`, `screen_name`, `status_id` (with a header). Each occurrence uses
+    /// its containing snapshot's digest. ID-only references are omitted. Account captures are
+    /// skipped; unrecognized response bodies are logged and skipped.
+    Statuses {
+        /// Path to a zstd-compressed compact WTJ snapshot file
+        #[arg(long)]
+        input: PathBuf,
+    },
     /// Validate status, status-list, and account JSON files in a directory
     ValidateFiles {
         /// Directory of API response files (plain JSON or gzip-compressed JSON)
