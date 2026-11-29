@@ -201,14 +201,14 @@ pub fn merge_compact<W: Write>(
             SourceLine::First(line) | SourceLine::Second(line) => line,
             SourceLine::Match(line) => {
                 summary.duplicates += 1;
-                log::warn!("Dropped a duplicate row for digest {digest}");
+                tracing::warn!("Dropped a duplicate row for digest {digest}");
                 line
             }
             SourceLine::Collision(collision) => {
                 let line = resolve_collision(collision)?;
                 summary.duplicates += 1;
                 summary.metadata_conflicts += 1;
-                log::warn!("Dropped a row with differing capture metadata for digest {digest}");
+                tracing::warn!("Dropped a row with differing capture metadata for digest {digest}");
                 line
             }
         };

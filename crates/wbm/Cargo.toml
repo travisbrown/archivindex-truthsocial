@@ -28,11 +28,11 @@ archivindex-wbm-json-gzip.workspace = true
 archivindex-wbm-json-processing.workspace = true
 bounded-static.workspace = true
 either.workspace = true
-log.workspace = true
 archivindex-truthsocial.workspace = true
 serde_json.workspace = true
 sha1.workspace = true
 thiserror.workspace = true
+tracing.workspace = true
 toml.workspace = true
 zstd.workspace = true
 

@@ -24,7 +24,7 @@ pub fn write(path: &Path, output: impl Write) -> Result<(), Error> {
                 }
             }
             Ok(ResponseBody::Account(_)) => {}
-            Err(error) => log::warn!(
+            Err(error) => tracing::warn!(
                 "Snapshot {} holds neither statuses nor an account: {error}",
                 snapshot.digest
             ),

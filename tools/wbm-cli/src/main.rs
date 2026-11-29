@@ -120,11 +120,11 @@ fn run() -> Result<CommandOutcome, Error> {
                 })
                 .collect::<Result<HashSet<_>, Error>>()?;
 
-            log::info!("Read {} digests", digests.len());
+            tracing::info!("Read {} digests", digests.len());
 
             let rows = cdx::read_compressed_csv(cdx)?;
 
-            log::info!("Read {} CDX rows", rows.len());
+            tracing::info!("Read {} CDX rows", rows.len());
 
             for row in next_rows(&rows, &digests).take(count) {
                 println!(
@@ -153,7 +153,7 @@ fn run() -> Result<CommandOutcome, Error> {
                 |bytes| GzipParams::infer(bytes).map(|params| params.format_info()),
             )?;
 
-            log::info!(
+            tracing::info!(
                 "Packed: {} written ({} with an expected digest), {} skipped",
                 summary.written_count,
                 summary.expected_digest_count,
@@ -184,7 +184,7 @@ fn run() -> Result<CommandOutcome, Error> {
                 |digests| metadata.multi_get(digests),
             )?;
 
-            log::info!(
+            tracing::info!(
                 "Enhanced: {} read, {} enhanced, {} already enhanced, {} unmatched",
                 summary.read_count,
                 summary.enhanced_count,
@@ -240,7 +240,7 @@ fn validate_statuses(path: impl AsRef<Path>, verify: bool) -> Result<CommandOutc
         })
         .collect::<Result<Vec<_>, _>>()?;
 
-    log::info!("Parsing {} files", paths.len());
+    tracing::info!("Parsing {} files", paths.len());
 
     paths.sort_by_key(|(_, created)| std::cmp::Reverse(*created));
 
@@ -258,7 +258,7 @@ fn validate_statuses(path: impl AsRef<Path>, verify: bool) -> Result<CommandOutc
                 // Undecodable files (binary that is neither UTF-8 nor gzip) are common; count but
                 // don't log them.
                 if !e.is_decode_error() {
-                    log::warn!("{}: {}", file_path.display(), e);
+                    tracing::warn!("{}: {}", file_path.display(), e);
                 }
                 error_count += 1;
             }
@@ -266,9 +266,9 @@ fn validate_statuses(path: impl AsRef<Path>, verify: bool) -> Result<CommandOutc
     }
 
     if verify {
-        log::info!("Verified and parsed {success_count} files, {error_count} failed");
+        tracing::info!("Verified and parsed {success_count} files, {error_count} failed");
     } else {
-        log::info!("Parsed {success_count} files successfully, {error_count} failed");
+        tracing::info!("Parsed {success_count} files successfully, {error_count} failed");
     }
 
     Ok(CommandOutcome::from_reported_problems(error_count > 0))
@@ -288,7 +288,7 @@ fn validate_compact(
     let check_summary =
         archivindex_wbm_json_processing::process::check::check(path.as_ref(), context)?;
 
-    log::info!(
+    tracing::info!(
         "Checked {} lines: {} valid digests, {} schema errors, {} digest mismatches, \
          {} missing timestamps, {} with a URL but no timestamp",
         check_summary.line_count,
@@ -300,12 +300,12 @@ fn validate_compact(
     );
 
     if !check_summary.is_successful() {
-        log::warn!("WTJ validation found problems");
+        tracing::warn!("WTJ validation found problems");
     }
 
     let content_validation = validate_content(path.as_ref())?;
 
-    log::info!(
+    tracing::info!(
         "Validated {} snapshot contents: {} valid, {} schema errors",
         content_validation.total,
         content_validation.valid,
@@ -313,7 +313,7 @@ fn validate_compact(
     );
 
     if !content_validation.schema_errors.is_empty() {
-        log::warn!(
+        tracing::warn!(
             "Content validation found {} schema errors",
             content_validation.schema_errors.len()
         );
@@ -329,7 +329,7 @@ fn validate_compact(
     println!("{combined}");
 
     if !is_successful {
-        log::warn!("Validation found problems (see the summary for details)");
+        tracing::warn!("Validation found problems (see the summary for details)");
     }
 
     Ok(CommandOutcome::from_reported_problems(!is_successful))
@@ -432,7 +432,7 @@ fn index_compact(path: &Path) -> Result<(HashSet<u64>, HashSet<Sha1Digest>), Err
                 ids.extend(content.statuses().map(|status| status.id));
             }
             Ok(ResponseBody::Account(_)) => {}
-            Err(error) => log::warn!(
+            Err(error) => tracing::warn!(
                 "Snapshot {} holds neither statuses nor an account: {error}",
                 snapshot.digest
             ),
@@ -483,7 +483,7 @@ fn next_rows<'a>(
 /// missing entry is streamed out.
 fn print_missing_cdx(cdx_dir: &Path, compact: &Path, limit: Option<usize>) -> Result<(), Error> {
     let (ids, digests) = index_compact(compact)?;
-    log::info!(
+    tracing::info!(
         "Indexed {} status IDs and {} digests from the compact file",
         ids.len(),
         digests.len()
@@ -584,7 +584,7 @@ fn merge_compact_files(first: &Path, second: &Path) -> Result<(), Error> {
     let summary = archivindex_truthsocial_wbm::merge_compact(first, second, &mut writer)?;
     writer.flush()?;
 
-    log::info!(
+    tracing::info!(
         "Merged {} rows: wrote {} unique, dropped {} duplicates ({} with differing metadata)",
         summary.read,
         summary.written,
@@ -642,7 +642,7 @@ fn compact(
 
     serde_json::to_writer_pretty(File::create(summary_path)?, &summary)?;
 
-    log::info!(
+    tracing::info!(
         "Compacted: {} resolved, {} unresolved, {} skipped",
         summary.resolved_count,
         summary.unresolved_count,

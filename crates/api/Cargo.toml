@@ -25,7 +25,6 @@ rustdoc-args = ["--cfg", "docsrs"]
 archivindex-publication.workspace = true
 archivindex-truthsocial.workspace = true
 chrono.workspace = true
-log.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

@@ -29,11 +29,11 @@ archivindex-truthsocial.workspace = true
 archivindex-truthsocial-wbm.workspace = true
 clap.workspace = true
 csv.workspace = true
-log.workspace = true
 rand.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
+tracing.workspace = true
 zstd.workspace = true
 
 [target.'cfg(windows)'.dependencies]

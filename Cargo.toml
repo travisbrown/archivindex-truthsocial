@@ -11,8 +11,9 @@ homepage = "https://github.com/travisbrown/archivindex-truthsocial"
 repository = "https://github.com/travisbrown/archivindex-truthsocial"
 keywords = ["truthsocial", "mastodon"]
 edition = "2024"
-rust-version = "1.98"
+rust-version = "1.100"
 license = "AGPL-3.0-only"
+readme = "README.md"
 version = "0.1.0"
 
 [workspace.dependencies]
@@ -37,9 +38,8 @@ csv = "1"
 either = { version = "1", features = ["serde"] }
 flate2 = "1"
 futures = "0.3"
-log = "0.4"
 rand = "0.10"
-rusqlite = "0.41"
+rusqlite = "0.43"
 serde = { version = "1", features = ["derive"] }
 serde-field-attributes = "0.7"
 serde_json = { version = "1", features = ["preserve_order"] }
@@ -48,23 +48,26 @@ tempfile = "3"
 thiserror = "2"
 tokio = "1"
 toml = "1"
+tracing = { version = "0.1.44", default-features = false, features = ["std"] }
 url = { version = "2", features = ["serde"] }
 wiremock = "0.6"
 # Emulates a browser's TLS/HTTP2 fingerprint and headers, without which Cloudflare rejects requests
 # as it does from a stock client. The decompression features are required because the emulated
 # browser advertises `Accept-Encoding: gzip, deflate, br, zstd` and Cloudflare replies compressed.
-wreq = { version = "0.16", features = ["gzip", "brotli", "zstd", "deflate", "form", "query"] }
-wreq-util = "0.2"
+wreq = { version = "=0.16.1", features = ["gzip", "brotli", "zstd", "deflate", "form", "query"] }
+wreq-util = "=0.2.0"
 zstd = "0.14"
 
-# Use upstream's zstd fixes and matching TLS APIs until they are released.
+# Match the HTTP forks and TLS dependencies used by the shared Archivindex libraries.
 # Consuming workspaces must repeat these patches; see crates/api/README.md.
 [patch.crates-io]
-wreq = { git = "https://github.com/0x676e67/wreq", rev = "d9ef3083565504635eb0a09eaac794c3cdb0fc0e" }
-wreq-util = { git = "https://github.com/0x676e67/wreq-util", rev = "4d21e3b65d6846187e02802172073438944e6399" }
-btls = { git = "https://github.com/0x676e67/btls", rev = "ada9bd9e2eb85ac756975004ae2aa8a9126692ab" }
-btls-sys = { git = "https://github.com/0x676e67/btls", rev = "ada9bd9e2eb85ac756975004ae2aa8a9126692ab" }
-tokio-btls = { git = "https://github.com/0x676e67/btls", rev = "ada9bd9e2eb85ac756975004ae2aa8a9126692ab" }
+wreq = { git = "https://github.com/travisbrown/wreq", rev = "c0292cadc1bb380f4d02fd17b0ca65e3f6f08ded" }
+wreq-util = { git = "https://github.com/travisbrown/wreq-util", rev = "5a799115eede08bdc4375d451491352b9eb63fee" }
+btls = { git = "https://github.com/0x676e67/btls", rev = "d88da9f11b2cc0384aae816f4aab103b783ca336" }
+btls-sys = { git = "https://github.com/0x676e67/btls", rev = "d88da9f11b2cc0384aae816f4aab103b783ca336" }
+tokio-btls = { git = "https://github.com/0x676e67/btls", rev = "d88da9f11b2cc0384aae816f4aab103b783ca336" }
+http2 = { git = "https://github.com/0x676e67/http2", rev = "ddb99c6db7222b1c3b9c72d1286b22b1dfb32918" }
+netty = { git = "https://github.com/0x676e67/netty", rev = "bcf094a10daa51d0d47ba4d3cc7222ae8594ce76" }
 
 [workspace.lints.rust]
 missing_docs = "deny"

@@ -33,11 +33,13 @@ allow = [
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
-# The shared Archivindex libraries and matching upstream HTTP and TLS dependency fixes.
+# The shared Archivindex libraries and their matching HTTP forks and TLS dependencies.
 allow-git = [
   "https://github.com/travisbrown/archivindex",
   "https://github.com/travisbrown/archivindex-wbm",
-  "https://github.com/0x676e67/wreq-util",
-  "https://github.com/0x676e67/wreq",
+  "https://github.com/travisbrown/wreq-util",
+  "https://github.com/travisbrown/wreq",
   "https://github.com/0x676e67/btls",
+  "https://github.com/0x676e67/http2",
+  "https://github.com/0x676e67/netty",
 ]

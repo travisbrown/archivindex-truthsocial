@@ -72,11 +72,11 @@ pub fn read_all<P: AsRef<Path>>(base: P) -> Result<Vec<Row>, Error> {
             Ok(row) => rows.push(row),
             // Non-status captures and invalid digests are expected in a raw CDX directory; skip
             // them so a few stray entries do not abort the whole extraction.
-            Err(error) => log::warn!("Skipping CDX item {}: {error}", item.original),
+            Err(error) => tracing::warn!("Skipping CDX item {}: {error}", item.original),
         }
     }
 
-    log::info!("Sorting and deduplicating {} rows", rows.len());
+    tracing::info!("Sorting and deduplicating {} rows", rows.len());
     rows.sort_unstable();
     rows.dedup();
 

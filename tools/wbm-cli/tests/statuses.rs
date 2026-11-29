@@ -84,7 +84,8 @@ fn exports_single_array_and_nested_statuses() {
 }
 
 /// Accounts, error responses, and incomplete objects produce no rows; later valid captures
-/// still appear. Even an export with no statuses has a CSV header.
+/// still appear. Unrecognized bodies emit warnings on stderr, and even an export with no statuses
+/// has a CSV header.
 #[test]
 fn skips_non_status_bodies_and_incomplete_statuses() {
     let account = status(1, "account")["account"].clone();
@@ -97,6 +98,16 @@ fn skips_non_status_bodies_and_incomplete_statuses() {
     let empty = run(&lines);
     assert!(empty.status.success(), "{empty:?}");
     assert_eq!(empty.stdout, b"digest,user_id,screen_name,status_id\n");
+    let stderr = String::from_utf8(empty.stderr).unwrap();
+    assert_eq!(
+        stderr
+            .matches(&format!(
+                "Snapshot {FIRST_DIGEST} holds neither statuses nor an account"
+            ))
+            .count(),
+        2,
+        "{stderr}"
+    );
 
     lines.push(json!({"digest": SECOND_DIGEST, "content": status(2, "later")}));
     let output = run(&lines);

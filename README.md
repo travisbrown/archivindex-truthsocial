@@ -70,7 +70,7 @@ taplo lint
 rumdl check .
 ```
 
-The workspace requires Rust 1.98 or later. Run tests, lint checks, the documentation build, and
+The workspace requires Rust 1.100 or later. Run tests, lint checks, the documentation build, and
 dependency checks with:
 
 ```console
